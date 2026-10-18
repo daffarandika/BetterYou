@@ -1,0 +1,19 @@
+package com.itsrobocon.betteryou.feature_core.di
+
+import androidx.room.Room
+import com.itsrobocon.betteryou.feature_core.db.AppDatabase
+import org.koin.dsl.module
+
+val databaseModule = module {
+    single {
+        Room.databaseBuilder(
+            context = get(),
+            klass = AppDatabase::class.java,
+            name = "better_you_db"
+        ).build()
+    }
+
+    single { get<AppDatabase>().taskDao() }
+    single { get<AppDatabase>().rewardDao() }
+    single { get<AppDatabase>().activeTaskDao() }
+}
