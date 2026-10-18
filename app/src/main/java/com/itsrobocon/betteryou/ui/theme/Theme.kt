@@ -12,25 +12,39 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 
 private val DarkColorScheme = darkColorScheme(
-    primary = Purple80,
-    secondary = PurpleGrey80,
-    tertiary = Pink80
+    primary = WarmAmberDarkCTA,              // #E8AB3E (Glows gently against dark green)
+    onPrimary = DarkForestBg,                // #121916 (Deep Dark Text inside Yellow Button)
+
+    background = DarkForestBg,               // #121916
+    onBackground = SoftSageText,             // #E2E9E1
+
+    surface = DarkMossCard,                  // #1A2420
+    onSurface = SoftSageText,                // #E2E9E1
+    surfaceVariant = DarkForestBg,
+    onSurfaceVariant = MutedSageText,        // #A3B3A9
+
+    secondary = MutedSageText,
+    onSecondary = DarkForestBg,
+
+    outline = MutedSageText.copy(alpha = 0.2f)
 )
 
 private val LightColorScheme = lightColorScheme(
-    primary = Purple40,
-    secondary = PurpleGrey40,
-    tertiary = Pink40
+    primary = HoneyGoldCTA,                  // #F6BD53
+    onPrimary = DeepSlateForest,             // #1F2925 (High Contrast Dark Text)
 
-    /* Other default colors to override
-    background = Color(0xFFFFFBFE),
-    surface = Color(0xFFFFFBFE),
-    onPrimary = Color.White,
-    onSecondary = Color.White,
-    onTertiary = Color.White,
-    onBackground = Color(0xFF1C1B1F),
-    onSurface = Color(0xFF1C1B1F),
-    */
+    background = SoftSageBg,                 // #F7F9F6
+    onBackground = DeepSlateForest,          // #1F2925
+
+    surface = MutedSageCard,                 // #E2E9E1
+    onSurface = DeepSlateForest,             // #1F2925
+    surfaceVariant = SoftSageBg,
+    onSurfaceVariant = EarthySlate,          // #526058
+
+    secondary = EarthySlate,
+    onSecondary = SoftSageBg,
+
+    outline = EarthySlate.copy(alpha = 0.3f)
 )
 
 @Composable
