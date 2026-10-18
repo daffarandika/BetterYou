@@ -16,4 +16,5 @@ val databaseModule = module {
     single { get<AppDatabase>().taskDao() }
     single { get<AppDatabase>().rewardDao() }
     single { get<AppDatabase>().activeTaskDao() }
+    single { get<AppDatabase>().coinTransactionDao() }
 }
