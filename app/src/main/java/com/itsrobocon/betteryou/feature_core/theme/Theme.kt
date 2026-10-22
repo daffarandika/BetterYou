@@ -1,6 +1,5 @@
-package com.itsrobocon.betteryou.ui.theme
+package com.itsrobocon.betteryou.feature_core.theme
 
-import android.app.Activity
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
@@ -12,16 +11,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 
 private val DarkColorScheme = darkColorScheme(
-    primary = WarmAmberDarkCTA,              // #E8AB3E (Glows gently against dark green)
-    onPrimary = DarkForestBg,                // #121916 (Deep Dark Text inside Yellow Button)
+    primary = WarmAmberDarkCTA,
+    onPrimary = DarkForestBg,
 
-    background = DarkForestBg,               // #121916
-    onBackground = SoftSageText,             // #E2E9E1
+    background = DarkForestBg,
+    onBackground = SoftSageText,
 
-    surface = DarkMossCard,                  // #1A2420
-    onSurface = SoftSageText,                // #E2E9E1
+    surface = DarkMossCard,
+    onSurface = SoftSageText,
     surfaceVariant = DarkForestBg,
-    onSurfaceVariant = MutedSageText,        // #A3B3A9
+    onSurfaceVariant = MutedSageText,
 
     secondary = MutedSageText,
     onSecondary = DarkForestBg,
@@ -30,16 +29,16 @@ private val DarkColorScheme = darkColorScheme(
 )
 
 private val LightColorScheme = lightColorScheme(
-    primary = HoneyGoldCTA,                  // #F6BD53
-    onPrimary = DeepSlateForest,             // #1F2925 (High Contrast Dark Text)
+    primary = HoneyGoldCTA,
+    onPrimary = DeepSlateForest,
 
-    background = SoftSageBg,                 // #F7F9F6
-    onBackground = DeepSlateForest,          // #1F2925
+    background = SoftSageBg,
+    onBackground = DeepSlateForest,
 
-    surface = MutedSageCard,                 // #E2E9E1
-    onSurface = DeepSlateForest,             // #1F2925
+    surface = MutedSageCard,
+    onSurface = DeepSlateForest,
     surfaceVariant = SoftSageBg,
-    onSurfaceVariant = EarthySlate,          // #526058
+    onSurfaceVariant = EarthySlate,
 
     secondary = EarthySlate,
     onSecondary = SoftSageBg,

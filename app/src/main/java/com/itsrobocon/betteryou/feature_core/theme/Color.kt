@@ -1,4 +1,4 @@
-package com.itsrobocon.betteryou.ui.theme
+package com.itsrobocon.betteryou.feature_core.theme
 
 import androidx.compose.ui.graphics.Color
 

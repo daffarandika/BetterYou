@@ -64,6 +64,7 @@ dependencies {
     implementation(libs.material.icons)
     implementation(libs.coil.compose)
     implementation(libs.androidx.datastore)
+    implementation(libs.androidx.splash)
 
     testImplementation(libs.junit)
     androidTestImplementation(platform(libs.androidx.compose.bom))

@@ -73,7 +73,7 @@ class DataStoreManager(private val context: Context) {
             }
         }
         .map { pref ->
-            pref[USER_NAME] ?: "user"
+            pref[USER_NAME] ?: ""
         }
 
 }
