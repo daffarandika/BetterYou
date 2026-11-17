@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -20,7 +19,8 @@ import org.koin.androidx.compose.koinViewModel
 @Composable
 fun SetupScreen(
     modifier: Modifier = Modifier,
-    setupScreenViewModel: SetupScreenViewModel = koinViewModel()
+    setupScreenViewModel: SetupScreenViewModel = koinViewModel(),
+    onNavigateToHome: () -> Unit = {}
 ) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -40,9 +40,16 @@ fun SetupScreen(
         BetterYouTextField(
             value = username.value,
             onValueChange = setupScreenViewModel::onUsernameChange,
-            modifier = Modifier.padding(vertical = 16.dp)
+            modifier = Modifier.padding(vertical = 16.dp),
+            label = "What's your name?"
         )
 
-        PrimaryButton(text = "Next")
+        PrimaryButton(
+            text = "Next",
+            onClick = {
+                setupScreenViewModel.saveUserName()
+                onNavigateToHome()
+            }
+        )
     }
 }

@@ -60,7 +60,13 @@ class MainActivity : ComponentActivity() {
                             )
                         }
                         composable<SetupScreenRoute> {
-                            SetupScreen()
+                            SetupScreen(
+                                onNavigateToHome = {
+                                    navController.navigate(HomeScreenRoute) {
+                                        popUpTo<SplashScreenRoute> { inclusive = true }
+                                    }
+                                }
+                            )
                         }
                         composable<HomeScreenRoute> {
                             HomeScreenPlaceholder()
