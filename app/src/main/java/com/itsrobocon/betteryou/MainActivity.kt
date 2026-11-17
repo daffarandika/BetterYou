@@ -22,6 +22,7 @@ import com.itsrobocon.betteryou.feature_core.nav.SplashScreenRoute
 import com.itsrobocon.betteryou.feature_splash.ui.SplashScreen
 import com.itsrobocon.betteryou.feature_splash.ui.SplashScreenViewModel
 import com.itsrobocon.betteryou.feature_core.theme.BetterYouTheme
+import com.itsrobocon.betteryou.feature_home.ui.HomeScreen
 import com.itsrobocon.betteryou.feature_setup.ui.SetupScreen
 import org.koin.androidx.viewmodel.ext.android.viewModel
 
@@ -69,16 +70,11 @@ class MainActivity : ComponentActivity() {
                             )
                         }
                         composable<HomeScreenRoute> {
-                            HomeScreenPlaceholder()
+                            HomeScreen()
                         }
                     }
                 }
             }
         }
     }
-}
-
-@Composable
-private fun HomeScreenPlaceholder(modifier: Modifier = Modifier) {
-    Text(text = "Home Screen", modifier = modifier)
 }
