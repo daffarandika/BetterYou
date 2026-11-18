@@ -1,5 +1,6 @@
 package com.itsrobocon.betteryou.feature_home.ui
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -16,16 +17,23 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.itsrobocon.betteryou.feature_core.datastore.DataStoreManager
 import com.itsrobocon.betteryou.feature_core.theme.HoneyGoldCTA
+import org.koin.androidx.compose.koinViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    homeScreenViewModel: HomeScreenViewModel = koinViewModel()
 ) {
+    val coin by homeScreenViewModel.coin.collectAsStateWithLifecycle(initialValue = 0)
     Scaffold(
         topBar = {
             TopAppBar(
@@ -42,7 +50,7 @@ fun HomeScreen(
                         )
                         Spacer(Modifier.size(8.dp))
                         Text(
-                            text = "Coins"
+                            text = "$coin Coins"
                         )
                     }
                 }
