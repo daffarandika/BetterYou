@@ -27,11 +27,9 @@ class HomeScreenViewModel(
                 }
             }
 
-            viewModelScope.launch {
-                taskRepository.getAllActiveTasksAsHomeTaskUi().collect { homeTasks ->
-                    _uiState.update {
-                        it.copy(tasks = homeTasks)
-                    }
+            taskRepository.getAllActiveTasksAsHomeTaskUi().collect { homeTasks ->
+                _uiState.update {
+                    it.copy(tasks = homeTasks)
                 }
             }
         }
