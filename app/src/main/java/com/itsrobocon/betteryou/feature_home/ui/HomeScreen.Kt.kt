@@ -1,14 +1,15 @@
 package com.itsrobocon.betteryou.feature_home.ui
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MonetizationOn
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -20,10 +21,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.itsrobocon.betteryou.feature_core.datastore.DataStoreManager
 import com.itsrobocon.betteryou.feature_core.theme.HoneyGoldCTA
 import org.koin.androidx.compose.koinViewModel
 
@@ -33,7 +32,8 @@ fun HomeScreen(
     modifier: Modifier = Modifier,
     homeScreenViewModel: HomeScreenViewModel = koinViewModel()
 ) {
-    val coin by homeScreenViewModel.coin.collectAsStateWithLifecycle(initialValue = 0)
+    val uiState by homeScreenViewModel.uiState.collectAsStateWithLifecycle()
+
     Scaffold(
         topBar = {
             TopAppBar(
@@ -50,7 +50,7 @@ fun HomeScreen(
                         )
                         Spacer(Modifier.size(8.dp))
                         Text(
-                            text = "$coin Coins"
+                            text = "${uiState.coin} Coins"
                         )
                     }
                 }
@@ -58,9 +58,22 @@ fun HomeScreen(
         }
     ) { innerPadding ->
         Column(
-            modifier = modifier.padding(innerPadding)
+            modifier = modifier
+                .padding(innerPadding)
+                .padding(horizontal = 16.dp)
         ) {
-
+            if (uiState.tasks.isEmpty()) {
+                Text("No tasks yet")
+            } else {
+                LazyRow(
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    contentPadding = PaddingValues(horizontal = 16.dp)
+                ) {
+                    items(uiState.tasks) { task ->
+                        Text(text = task.name)
+                    }
+                }
+            }
         }
     }
 }

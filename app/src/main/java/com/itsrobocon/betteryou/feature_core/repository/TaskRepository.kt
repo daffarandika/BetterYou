@@ -3,6 +3,7 @@ package com.itsrobocon.betteryou.feature_core.repository
 import com.itsrobocon.betteryou.feature_core.db.entity.ActiveTask
 import com.itsrobocon.betteryou.feature_core.db.entity.Task
 import com.itsrobocon.betteryou.feature_core.db.entity.TaskToActiveTask
+import com.itsrobocon.betteryou.feature_home.ui.HomeTaskUi
 import kotlinx.coroutines.flow.Flow
 
 interface TaskRepository {
@@ -19,4 +20,22 @@ interface TaskRepository {
     suspend fun completeActiveTask(activeTask: ActiveTask, taskName: String, coinReward: Int)
     suspend fun uncompleteActiveTask(activeTask: ActiveTask, taskName: String, coinReward: Int)
     suspend fun deleteActiveTask(activeTask: ActiveTask)
+
+    fun getAllActiveTasksAsHomeTaskUi(): Flow<List<HomeTaskUi>>
+    fun getActiveTasksAsHomeTaskUi(): Flow<List<HomeTaskUi>> = getAllActiveTasksAsHomeTaskUi()
 }
+
+fun TaskToActiveTask.toHomeTaskUi(): HomeTaskUi? {
+    val active = activeTask ?: return null
+    return HomeTaskUi(
+        activeTaskId = active.id,
+        taskId = task.id,
+        name = task.name,
+        description = task.description,
+        coinReward = task.coinReward,
+        done = active.done,
+    )
+}
+
+fun List<TaskToActiveTask>.toHomeTaskUiList(): List<HomeTaskUi> =
+    mapNotNull { it.toHomeTaskUi() }

@@ -8,7 +8,9 @@ import com.itsrobocon.betteryou.feature_core.db.entity.ActiveTask
 import com.itsrobocon.betteryou.feature_core.db.entity.CoinTransaction
 import com.itsrobocon.betteryou.feature_core.db.entity.Task
 import com.itsrobocon.betteryou.feature_core.db.entity.TaskToActiveTask
+import com.itsrobocon.betteryou.feature_home.ui.HomeTaskUi
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 
 class TaskRepositoryImpl(
     private val taskDao: TaskDao,
@@ -68,4 +70,12 @@ class TaskRepositoryImpl(
 
     override suspend fun deleteActiveTask(activeTask: ActiveTask) =
         activeTaskDao.deleteActiveTask(activeTask)
+
+    override fun getAllActiveTasksAsHomeTaskUi(): Flow<List<HomeTaskUi>> =
+        taskDao.getTasksWithActiveTasks().map { tasksWithActive ->
+            tasksWithActive.mapNotNull { it.toHomeTaskUi() }
+        }
+
+    override fun getActiveTasksAsHomeTaskUi(): Flow<List<HomeTaskUi>> =
+        getAllActiveTasksAsHomeTaskUi()
 }
