@@ -1,9 +1,10 @@
 package com.itsrobocon.betteryou.feature_home.ui
 
-import com.itsrobocon.betteryou.feature_core.db.entity.ActiveTask
+import com.itsrobocon.betteryou.feature_core.db.entity.Task
 
 data class HomeUiState (
-    val tasks: List<HomeTaskUi> = emptyList(),
+    val activeTasks: List<HomeTaskUi> = emptyList(),
+    val tasks: List<Task> = emptyList(),
     val coin: Int = 0,
     val isLoading: Boolean = false,
 )
