@@ -112,7 +112,7 @@ fun HomeScreen(
                     taskShowBottomSheet = true
                 },
                 sheetState = activeTaskSheetState,
-                activeTasks = uiState.activeTasks,
+                activeTasks = uiState.tasks,
             )
         }
 
@@ -122,6 +122,16 @@ fun HomeScreen(
                     taskShowBottomSheet = false
                 },
                 sheetState = taskSheetState,
+                name =  uiState.newTaskName,
+                onNameChange = homeScreenViewModel::onNewTaskNameChange,
+                nameError = uiState.newTaskNameError,
+                description = uiState.newTaskDescription,
+                onDescriptionChange = homeScreenViewModel::onNewTaskDescriptionChange,
+                descriptionError = uiState.newTaskDescriptionError,
+                coinReward = uiState.newTaskCoinReward,
+                onCoinRewardChange = homeScreenViewModel::onNewTaskCoinRewardChange,
+                coinError = uiState.newTaskCoinRewardError,
+                onSubmit = homeScreenViewModel::onSubmit
             )
         }
     }

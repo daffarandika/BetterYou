@@ -22,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.itsrobocon.betteryou.feature_core.components.PrimaryButton
+import com.itsrobocon.betteryou.feature_core.db.entity.Task
 import com.itsrobocon.betteryou.feature_home.ui.HomeTaskUi
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -31,7 +32,7 @@ fun ActiveTaskBottomSheet(
     onNewTypeClick: () -> Unit,
     modifier: Modifier = Modifier,
     sheetState: SheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-    activeTasks: List<HomeTaskUi> = emptyList(),
+    activeTasks: List<Task> = emptyList(),
 ) {
     ModalBottomSheet(
         onDismissRequest = onDismissRequest,
@@ -61,7 +62,6 @@ fun ActiveTaskBottomSheet(
                 contentPadding = PaddingValues(horizontal = 16.dp),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(Color.Green)
             ) {
                 items(activeTasks) { task ->
                     Text(text = task.name)

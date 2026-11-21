@@ -7,4 +7,10 @@ data class HomeUiState (
     val tasks: List<Task> = emptyList(),
     val coin: Int = 0,
     val isLoading: Boolean = false,
+    val newTaskName: String = "",
+    val newTaskDescription: String = "",
+    val newTaskCoinReward: String = "",
+    val newTaskNameError: String? = null,
+    val newTaskDescriptionError: String? = null,
+    val newTaskCoinRewardError: String? = null
 )

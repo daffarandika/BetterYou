@@ -3,6 +3,7 @@ package com.itsrobocon.betteryou.feature_home.ui
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.itsrobocon.betteryou.feature_core.datastore.DataStoreManager
+import com.itsrobocon.betteryou.feature_core.db.entity.Task
 import com.itsrobocon.betteryou.feature_core.repository.TaskRepository
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -45,6 +46,74 @@ class HomeScreenViewModel(
                 _uiState.update {
                     it.copy(tasks = tasks)
                 }
+            }
+        }
+    }
+
+    fun onNewTaskNameChange(value: String) {
+        _uiState.update {
+            it.copy(newTaskName = value)
+        }
+    }
+
+    fun onNewTaskDescriptionChange(value: String) {
+        _uiState.update {
+            it.copy(newTaskDescription = value)
+        }
+    }
+
+    fun onNewTaskCoinRewardChange(value: String) {
+        _uiState.update {
+            it.copy(newTaskCoinReward = value)
+        }
+    }
+
+    private fun isFormValid(): Boolean{
+        val nameError = if (uiState.value.newTaskName.isBlank()) {
+            "Task name cannot be empty"
+        } else null
+
+        val descriptionError = if (uiState.value.newTaskDescription.isBlank()) {
+            "Description cannot be empty"
+        } else null
+
+        val coinError = if (
+            uiState.value.newTaskCoinReward.toIntOrNull() == null
+        ) {
+            "Please enter a valid coin reward"
+        } else null
+
+        _uiState.update {
+            it.copy(
+                newTaskNameError = nameError,
+                newTaskDescriptionError = descriptionError,
+                newTaskCoinRewardError = coinError
+            )
+        }
+
+        return nameError == null && descriptionError == null && coinError == null
+    }
+
+    fun onSubmit() {
+        if (!isFormValid())  return
+        val newTask = Task(
+            name = _uiState.value.newTaskName.trim(),
+            description = _uiState.value.newTaskDescription.trim(),
+            coinReward = _uiState.value.newTaskCoinReward.toIntOrNull() ?: 0
+        )
+
+        viewModelScope.launch {
+            taskRepository.insertTask(newTask)
+
+            _uiState.update {
+                it.copy(
+                    newTaskName = "",
+                    newTaskDescription = "",
+                    newTaskCoinReward = "",
+                    newTaskNameError = null,
+                    newTaskDescriptionError = null,
+                    newTaskCoinRewardError = null
+                )
             }
         }
     }
