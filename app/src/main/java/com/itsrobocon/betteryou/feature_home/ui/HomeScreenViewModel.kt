@@ -3,6 +3,7 @@ package com.itsrobocon.betteryou.feature_home.ui
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.itsrobocon.betteryou.feature_core.datastore.DataStoreManager
+import com.itsrobocon.betteryou.feature_core.db.entity.ActiveTask
 import com.itsrobocon.betteryou.feature_core.db.entity.Task
 import com.itsrobocon.betteryou.feature_core.repository.TaskRepository
 import kotlinx.coroutines.Job
@@ -28,7 +29,9 @@ class HomeScreenViewModel(
                     it.copy(coin = coin)
                 }
             }
+        }
 
+        viewModelScope.launch {
             taskRepository.getAllActiveTasksAsHomeTaskUi().collect { activeTasks ->
                 _uiState.update {
                     it.copy(activeTasks = activeTasks)
@@ -92,6 +95,17 @@ class HomeScreenViewModel(
         }
 
         return nameError == null && descriptionError == null && coinError == null
+    }
+
+    fun onAddActiveTask(taskId: Long) {
+        viewModelScope.launch {
+            taskRepository.insertActiveTask(
+                ActiveTask(
+                    taskId = taskId,
+                    done = false
+                )
+            )
+        }
     }
 
     fun onSubmit() {

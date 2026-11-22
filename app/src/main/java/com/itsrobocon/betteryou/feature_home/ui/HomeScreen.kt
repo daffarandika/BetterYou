@@ -111,8 +111,12 @@ fun HomeScreen(
                 onNewTypeClick = {
                     taskShowBottomSheet = true
                 },
+                onAddClick = { taskId ->
+                    homeScreenViewModel.onAddActiveTask(taskId)
+                    activeTaskShowBottomSheet = false
+                },
                 sheetState = activeTaskSheetState,
-                activeTasks = uiState.tasks,
+                tasks = uiState.tasks,
             )
         }
 
@@ -131,7 +135,10 @@ fun HomeScreen(
                 coinReward = uiState.newTaskCoinReward,
                 onCoinRewardChange = homeScreenViewModel::onNewTaskCoinRewardChange,
                 coinError = uiState.newTaskCoinRewardError,
-                onSubmit = homeScreenViewModel::onSubmit
+                onSubmit = {
+                    homeScreenViewModel.onSubmit()
+                    taskShowBottomSheet = false
+                },
             )
         }
     }
