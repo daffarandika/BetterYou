@@ -8,11 +8,12 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.MonetizationOn
+import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
@@ -29,6 +30,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.itsrobocon.betteryou.feature_core.components.TaskCompletionButton
 import com.itsrobocon.betteryou.feature_core.theme.HoneyGoldCTA
 import com.itsrobocon.betteryou.feature_home.ui.components.ActiveTaskBottomSheet
 import com.itsrobocon.betteryou.feature_home.ui.components.TaskBottomSheet
@@ -38,11 +40,11 @@ import org.koin.androidx.compose.koinViewModel
 @Composable
 fun HomeScreen(
     modifier: Modifier = Modifier,
-    homeScreenViewModel: HomeScreenViewModel = koinViewModel()
+    homeScreenViewModel: HomeScreenViewModel = koinViewModel(),
 ) {
     val uiState by homeScreenViewModel.uiState.collectAsStateWithLifecycle()
     val activeTaskSheetState = rememberModalBottomSheetState(
-        skipPartiallyExpanded = true
+        skipPartiallyExpanded = true,
     )
     var activeTaskShowBottomSheet by remember { mutableStateOf(false) }
     val taskSheetState = rememberModalBottomSheetState()
@@ -55,19 +57,19 @@ fun HomeScreen(
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.Absolute.Left,
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier.fillMaxWidth(),
                     ) {
                         Icon(
                             imageVector = Icons.Default.MonetizationOn,
                             tint = HoneyGoldCTA,
-                            contentDescription = "Coin Icon"
+                            contentDescription = "Coin Icon",
                         )
                         Spacer(Modifier.size(8.dp))
                         Text(
-                            text = "${uiState.coin} Coins"
+                            text = "${uiState.coin} Coins",
                         )
                     }
-                }
+                },
             )
         },
         floatingActionButton = {
@@ -75,29 +77,35 @@ fun HomeScreen(
                 onClick = {
                     homeScreenViewModel.loadTasks()
                     activeTaskShowBottomSheet = true
-                }
+                },
             ) {
                 Icon(
                     imageVector = Icons.Default.Add,
-                    contentDescription = "Add New Task"
+                    contentDescription = "Add New Task",
                 )
             }
-        }
+        },
     ) { innerPadding ->
         Column(
             modifier = modifier
                 .padding(innerPadding)
-                .padding(horizontal = 16.dp)
+                .padding(horizontal = 16.dp),
         ) {
             if (uiState.activeTasks.isEmpty()) {
                 Text("No tasks yet")
             } else {
-                LazyRow(
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    contentPadding = PaddingValues(horizontal = 16.dp)
+                LazyColumn(
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                    contentPadding = PaddingValues(horizontal = 16.dp),
                 ) {
                     items(uiState.activeTasks) { task ->
-                        Text(text = task.name)
+                        ActiveTaskItem(
+                            task = task,
+                            modifier = Modifier.fillMaxWidth(),
+                            toggleComplete = { isDone ->
+                                homeScreenViewModel.toggleComplete(task, isDone)
+                            },
+                        )
                     }
                 }
             }
@@ -126,7 +134,7 @@ fun HomeScreen(
                     taskShowBottomSheet = false
                 },
                 sheetState = taskSheetState,
-                name =  uiState.newTaskName,
+                name = uiState.newTaskName,
                 onNameChange = homeScreenViewModel::onNewTaskNameChange,
                 nameError = uiState.newTaskNameError,
                 description = uiState.newTaskDescription,
@@ -140,6 +148,44 @@ fun HomeScreen(
                     taskShowBottomSheet = false
                 },
             )
+        }
+    }
+}
+
+@Composable
+fun ActiveTaskItem(
+    modifier: Modifier = Modifier,
+    task: HomeTaskUi = HomeTaskUi(),
+    toggleComplete: (Boolean) -> Unit = {},
+) {
+    Card(
+        modifier = modifier,
+    ) {
+        Row(
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+        ) {
+            Text(task.name)
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text("(+")
+                Icon(
+                    imageVector = Icons.Default.MonetizationOn,
+                    tint = HoneyGoldCTA,
+                    contentDescription = "coin worth",
+                    modifier = Modifier.size(18.dp),
+                )
+                Text("${task.coinReward})")
+                Spacer(Modifier.size(8.dp))
+                TaskCompletionButton(
+                    isDone = task.done,
+                    onToggleComplete = { toggleComplete(!task.done) },
+                )
+            }
         }
     }
 }

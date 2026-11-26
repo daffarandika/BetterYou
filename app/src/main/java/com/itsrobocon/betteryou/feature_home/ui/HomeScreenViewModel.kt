@@ -108,6 +108,29 @@ class HomeScreenViewModel(
         }
     }
 
+    fun toggleComplete(task: HomeTaskUi, isDone: Boolean = !task.done) {
+        viewModelScope.launch {
+            val activeTask = ActiveTask(
+                id = task.activeTaskId,
+                taskId = task.taskId,
+                done = task.done
+            )
+            if (isDone) {
+                taskRepository.completeActiveTask(
+                    activeTask = activeTask,
+                    taskName = task.name,
+                    coinReward = task.coinReward
+                )
+            } else {
+                taskRepository.uncompleteActiveTask(
+                    activeTask = activeTask,
+                    taskName = task.name,
+                    coinReward = task.coinReward
+                )
+            }
+        }
+    }
+
     fun onSubmit() {
         if (!isFormValid())  return
         val newTask = Task(
