@@ -5,6 +5,7 @@ import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
+import java.time.LocalDate
 
 @Entity(
     tableName = "active_tasks",
@@ -27,4 +28,7 @@ data class ActiveTask(
     val taskId: Long = 0,
 
     val done: Boolean = false,
+
+    // Device-local calendar day as LocalDate.toEpochDay(); defaults to the day the object is created.
+    val date: Long = LocalDate.now().toEpochDay(),
 )

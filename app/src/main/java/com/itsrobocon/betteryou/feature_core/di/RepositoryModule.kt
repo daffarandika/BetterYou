@@ -9,7 +9,7 @@ import com.itsrobocon.betteryou.feature_core.repository.TaskRepositoryImpl
 import org.koin.dsl.module
 
 val repositoryModule = module {
-    single<TaskRepository> { TaskRepositoryImpl(get(), get(), get(), get()) }
+    single<TaskRepository> { TaskRepositoryImpl(get(), get(), get()) }
     single<RewardRepository> { RewardRepositoryImpl(get(), get(), get()) }
     single<CoinRepository> { CoinRepositoryImpl(get(), get()) }
 }

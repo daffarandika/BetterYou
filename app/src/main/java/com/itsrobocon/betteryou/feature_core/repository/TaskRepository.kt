@@ -21,21 +21,21 @@ interface TaskRepository {
     suspend fun uncompleteActiveTask(activeTask: ActiveTask, taskName: String, coinReward: Int)
     suspend fun deleteActiveTask(activeTask: ActiveTask)
 
-    fun getAllActiveTasksAsHomeTaskUi(): Flow<List<HomeTaskUi>>
-    fun getActiveTasksAsHomeTaskUi(): Flow<List<HomeTaskUi>> = getAllActiveTasksAsHomeTaskUi()
+    /** Cards for the ActiveTasks dated [epochDay] (LocalDate.toEpochDay()). */
+    fun getActiveTasksAsHomeTaskUi(epochDay: Long): Flow<List<HomeTaskUi>>
 }
 
-fun TaskToActiveTask.toHomeTaskUi(): HomeTaskUi? {
-    val active = activeTask ?: return null
-    return HomeTaskUi(
-        activeTaskId = active.id,
-        taskId = task.id,
-        name = task.name,
-        description = task.description,
-        coinReward = task.coinReward,
-        done = active.done,
-    )
-}
+fun TaskToActiveTask.toHomeTaskUiList(epochDay: Long): List<HomeTaskUi> =
+    activeTasks.filter { it.date == epochDay }.map { active ->
+        HomeTaskUi(
+            activeTaskId = active.id,
+            taskId = task.id,
+            name = task.name,
+            description = task.description,
+            coinReward = task.coinReward,
+            done = active.done,
+        )
+    }
 
-fun List<TaskToActiveTask>.toHomeTaskUiList(): List<HomeTaskUi> =
-    mapNotNull { it.toHomeTaskUi() }
+fun List<TaskToActiveTask>.toHomeTaskUiList(epochDay: Long): List<HomeTaskUi> =
+    flatMap { it.toHomeTaskUiList(epochDay) }

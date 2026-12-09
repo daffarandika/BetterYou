@@ -28,13 +28,10 @@ fun TaskBottomSheet(
     modifier: Modifier = Modifier,
     sheetState: SheetState = rememberModalBottomSheetState(),
     name: String = "",
-    description: String = "",
     coinReward: String = "",
     onNameChange: (String) -> Unit = {},
-    onDescriptionChange: (String) -> Unit = {},
     onCoinRewardChange: (String) -> Unit = {},
     nameError: String? = null,
-    descriptionError: String? = null,
     coinError: String? = null,
     onSubmit: () -> Unit = {}
 ) {
@@ -60,19 +57,8 @@ fun TaskBottomSheet(
                 value = name,
                 onValueChange = onNameChange,
                 modifier = Modifier.fillMaxWidth(),
-                label = "Name",
+                label = "Title",
                 errorMessage = nameError
-            )
-            Spacer(Modifier.size(8.dp))
-
-            BetterYouTextField(
-                value = description,
-                onValueChange = onDescriptionChange,
-                modifier = Modifier.fillMaxWidth(),
-                label = "Description",
-                singleLine = false,
-                maxLines = 3,
-                errorMessage = descriptionError
             )
             Spacer(Modifier.size(8.dp))
 
