@@ -1,6 +1,5 @@
 package com.itsrobocon.betteryou.feature_core.repository
 
-import com.itsrobocon.betteryou.feature_core.datastore.DataStoreManager
 import com.itsrobocon.betteryou.feature_core.db.dao.CoinTransactionDao
 import com.itsrobocon.betteryou.feature_core.db.dao.RewardDao
 import com.itsrobocon.betteryou.feature_core.db.entity.CoinTransaction
@@ -10,7 +9,6 @@ import kotlinx.coroutines.flow.Flow
 class RewardRepositoryImpl(
     private val rewardDao: RewardDao,
     private val coinTransactionDao: CoinTransactionDao,
-    private val dataStoreManager: DataStoreManager,
 ) : RewardRepository {
 
     override fun getAllRewards(): Flow<List<Reward>> = rewardDao.getAllRewards()
@@ -24,15 +22,14 @@ class RewardRepositoryImpl(
     override suspend fun deleteReward(reward: Reward) = rewardDao.deleteReward(reward)
 
     override suspend fun redeemReward(reward: Reward): Result<Unit> {
-        val success = dataStoreManager.subtractCoins(reward.coinPrice)
-        return if (success) {
-            coinTransactionDao.insertTransaction(
-                CoinTransaction(
-                    amount = -reward.coinPrice,
-                    title = "Redeemed: ${reward.name}",
-                    sourceRewardId = reward.id,
-                ),
-            )
+        val spent = coinTransactionDao.spendIfAffordable(
+            CoinTransaction(
+                amount = -reward.coinPrice,
+                title = "Redeemed: ${reward.name}",
+                sourceRewardId = reward.id,
+            ),
+        )
+        return if (spent) {
             Result.success(Unit)
         } else {
             Result.failure(IllegalStateException("Insufficient coins to redeem ${reward.name}"))

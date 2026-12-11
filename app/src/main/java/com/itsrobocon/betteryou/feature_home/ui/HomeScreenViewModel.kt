@@ -2,11 +2,13 @@ package com.itsrobocon.betteryou.feature_home.ui
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.itsrobocon.betteryou.feature_core.datastore.DataStoreManager
+import com.itsrobocon.betteryou.feature_core.UndoWindow
 import com.itsrobocon.betteryou.feature_core.db.entity.ActiveTask
 import com.itsrobocon.betteryou.feature_core.db.entity.Task
+import com.itsrobocon.betteryou.feature_core.repository.CoinRepository
 import com.itsrobocon.betteryou.feature_core.repository.TaskRepository
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -15,12 +17,16 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 
 internal fun newTaskNameError(name: String): String? =
     if (name.isBlank()) "Title cannot be empty" else null
+
+internal fun newTaskDescriptionError(description: String): String? =
+    if (description.isBlank()) "Description cannot be empty" else null
 
 // Capped so that adding rewards cannot overflow the Int balance.
 private const val MAX_COIN_REWARD = 1_000_000
@@ -46,18 +52,29 @@ internal fun todayEpochDays(
 
 @OptIn(ExperimentalCoroutinesApi::class) // flatMapLatest
 class HomeScreenViewModel(
-    private val dataStoreManager: DataStoreManager,
+    private val coinRepository: CoinRepository,
     private val taskRepository: TaskRepository
 ): ViewModel() {
     private val _uiState = MutableStateFlow(HomeUiState())
     val uiState: StateFlow<HomeUiState> = _uiState.asStateFlow()
 
+    private val undoWindow = UndoWindow()
+    private val _messages = Channel<String>(Channel.BUFFERED)
+    /** One-off messages (snackbar). */
+    val messages: Flow<String> = _messages.receiveAsFlow()
+
     init {
         viewModelScope.launch {
-            dataStoreManager.userCoin.collect { coin ->
+            coinRepository.coinBalance.collect { coin ->
                 _uiState.update {
                     it.copy(coin = coin)
                 }
+            }
+        }
+
+        viewModelScope.launch {
+            undoWindow.ids.collect { ids ->
+                _uiState.update { it.copy(undoableIds = ids) }
             }
         }
 
@@ -78,43 +95,6 @@ class HomeScreenViewModel(
         }
     }
 
-    fun onNewTaskNameChange(value: String) {
-        _uiState.update {
-            it.copy(newTaskName = value, newTaskNameError = null)
-        }
-    }
-
-    fun onNewTaskCoinRewardChange(value: String) {
-        _uiState.update {
-            it.copy(newTaskCoinReward = value, newTaskCoinRewardError = null)
-        }
-    }
-
-    fun resetNewTaskForm() {
-        _uiState.update {
-            it.copy(
-                newTaskName = "",
-                newTaskCoinReward = "",
-                newTaskNameError = null,
-                newTaskCoinRewardError = null
-            )
-        }
-    }
-
-    private fun isFormValid(): Boolean {
-        val nameError = newTaskNameError(uiState.value.newTaskName)
-        val coinError = newTaskCoinRewardError(uiState.value.newTaskCoinReward)
-
-        _uiState.update {
-            it.copy(
-                newTaskNameError = nameError,
-                newTaskCoinRewardError = coinError
-            )
-        }
-
-        return nameError == null && coinError == null
-    }
-
     fun onAddActiveTask(taskId: Long) {
         viewModelScope.launch {
             taskRepository.insertActiveTask(
@@ -126,6 +106,15 @@ class HomeScreenViewModel(
         }
     }
 
+    fun removeHabit(habit: Task) {
+        viewModelScope.launch { taskRepository.deleteTask(habit) }
+    }
+
+    /** Coins already earned from it are kept. */
+    fun removeActiveTask(task: HomeTaskUi) {
+        viewModelScope.launch { taskRepository.deleteActiveTask(ActiveTask(id = task.activeTaskId)) }
+    }
+
     fun toggleComplete(task: HomeTaskUi, isDone: Boolean = !task.done) {
         viewModelScope.launch {
             val activeTask = ActiveTask(
@@ -134,34 +123,13 @@ class HomeScreenViewModel(
                 done = task.done
             )
             if (isDone) {
-                taskRepository.completeActiveTask(
-                    activeTask = activeTask,
-                    taskName = task.name,
-                    coinReward = task.coinReward
-                )
-            } else {
-                taskRepository.uncompleteActiveTask(
-                    activeTask = activeTask,
-                    taskName = task.name,
-                    coinReward = task.coinReward
-                )
+                if (taskRepository.completeActiveTask(activeTask = activeTask, taskName = task.name)) {
+                    undoWindow.open(task.activeTaskId, viewModelScope)
+                }
+            } else if (task.activeTaskId in undoWindow.ids.value) {
+                val undone = taskRepository.uncompleteActiveTask(activeTask = activeTask, taskName = task.name)
+                if (undone) undoWindow.close(task.activeTaskId) else _messages.send("Coins already spent")
             }
         }
     }
-
-    fun onSubmit(): Boolean {
-        if (!isFormValid()) return false
-        val newTask = Task(
-            name = _uiState.value.newTaskName.trim(),
-            coinReward = _uiState.value.newTaskCoinReward.toInt()
-        )
-
-        viewModelScope.launch {
-            taskRepository.insertTask(newTask)
-            resetNewTaskForm()
-        }
-        return true
-    }
-
-
 }

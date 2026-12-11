@@ -6,9 +6,5 @@ data class HomeUiState (
     val activeTasks: List<HomeTaskUi> = emptyList(),
     val tasks: List<Task> = emptyList(),
     val coin: Int = 0,
-    val isLoading: Boolean = false,
-    val newTaskName: String = "",
-    val newTaskCoinReward: String = "",
-    val newTaskNameError: String? = null,
-    val newTaskCoinRewardError: String? = null
+    val undoableIds: Set<Long> = emptySet()
 )

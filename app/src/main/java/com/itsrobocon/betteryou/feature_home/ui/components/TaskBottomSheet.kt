@@ -2,15 +2,17 @@ package com.itsrobocon.betteryou.feature_home.ui.components
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.SheetState
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -26,29 +28,33 @@ import com.itsrobocon.betteryou.feature_core.components.PrimaryButton
 fun TaskBottomSheet(
     onDismissRequest: () -> Unit,
     modifier: Modifier = Modifier,
-    sheetState: SheetState = rememberModalBottomSheetState(),
     name: String = "",
+    description: String = "",
     coinReward: String = "",
     onNameChange: (String) -> Unit = {},
+    onDescriptionChange: (String) -> Unit = {},
     onCoinRewardChange: (String) -> Unit = {},
     nameError: String? = null,
+    descriptionError: String? = null,
     coinError: String? = null,
     onSubmit: () -> Unit = {}
 ) {
     ModalBottomSheet(
         onDismissRequest = onDismissRequest,
-        sheetState = sheetState,
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         modifier = modifier,
     ) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier
                 .fillMaxWidth()
-                .fillMaxHeight()
+                .verticalScroll(rememberScrollState())
+                .navigationBarsPadding()
+                .imePadding()
                 .padding(12.dp)
         ) {
             Text(
-                text = "Insert new task",
+                text = "New habit",
                 style = MaterialTheme.typography.titleMedium
             )
             Spacer(Modifier.size(8.dp))
@@ -57,8 +63,17 @@ fun TaskBottomSheet(
                 value = name,
                 onValueChange = onNameChange,
                 modifier = Modifier.fillMaxWidth(),
-                label = "Title",
+                label = "Name",
                 errorMessage = nameError
+            )
+            Spacer(Modifier.size(8.dp))
+
+            BetterYouTextField(
+                value = description,
+                onValueChange = onDescriptionChange,
+                modifier = Modifier.fillMaxWidth(),
+                label = "Description",
+                errorMessage = descriptionError
             )
             Spacer(Modifier.size(8.dp))
 
@@ -66,7 +81,7 @@ fun TaskBottomSheet(
                 value = coinReward,
                 onValueChange = onCoinRewardChange,
                 modifier = Modifier.fillMaxWidth(),
-                label = "Coin Amount",
+                label = "Coin reward",
                 keyboardOptions = KeyboardOptions(
                     keyboardType = KeyboardType.Number
                 ),

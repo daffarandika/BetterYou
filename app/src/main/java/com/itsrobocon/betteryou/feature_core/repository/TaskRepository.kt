@@ -12,13 +12,16 @@ interface TaskRepository {
     fun getTasksWithActiveTasks(): Flow<List<TaskToActiveTask>>
     suspend fun insertTask(task: Task): Long
     suspend fun updateTask(task: Task)
+    /** Hides the habit; its existing ActiveTasks stay. */
     suspend fun deleteTask(task: Task)
 
     fun getAllActiveTasks(): Flow<List<ActiveTask>>
     suspend fun insertActiveTask(activeTask: ActiveTask): Long
     suspend fun updateActiveTask(activeTask: ActiveTask)
-    suspend fun completeActiveTask(activeTask: ActiveTask, taskName: String, coinReward: Int)
-    suspend fun uncompleteActiveTask(activeTask: ActiveTask, taskName: String, coinReward: Int)
+    /** False if nothing changed (already done). The reward is read from the DB, not passed in. */
+    suspend fun completeActiveTask(activeTask: ActiveTask, taskName: String): Boolean
+    /** False only if the balance can no longer cover taking the reward back (already not done counts as success). */
+    suspend fun uncompleteActiveTask(activeTask: ActiveTask, taskName: String): Boolean
     suspend fun deleteActiveTask(activeTask: ActiveTask)
 
     /** Cards for the ActiveTasks dated [epochDay] (LocalDate.toEpochDay()). */

@@ -36,11 +36,31 @@ interface ActiveTaskDao {
     @Insert
     suspend fun insertCoinTransaction(transaction: CoinTransaction): Long
 
-    /** Flips done and logs the coin transaction atomically; false (and nothing written) if already in that state. */
+    @Query("SELECT COALESCE(SUM(amount), 0) FROM coin_transactions")
+    suspend fun coinBalance(): Int
+
+    /** The current coinReward of the habit this ActiveTask came from. */
+    @Query(
+        "SELECT t.coinReward FROM active_tasks a JOIN tasks t ON t.task_id = a.task_source_id " +
+            "WHERE a.active_task_id = :id"
+    )
+    suspend fun getCoinReward(id: Long): Int?
+
+    /**
+     * Flips done and logs the habit's current reward (read from the DB) under [title], atomically.
+     * Completing: false if already done. Undoing: true if already not done (nothing to undo),
+     * false only when the reward was already spent; nothing is written whenever false.
+     */
     @Transaction
-    suspend fun setDoneAndRecord(id: Long, isDone: Boolean, transaction: CoinTransaction): Boolean {
+    suspend fun setDoneAndRecord(id: Long, isDone: Boolean, title: String): Boolean {
+        val active = getActiveTaskById(id) ?: return !isDone
+        if (active.done == isDone) return !isDone
+        val reward = getCoinReward(id) ?: return false
+        if (!isDone && coinBalance() < reward) return false
         if (updateDoneStatus(id, isDone) != 1) return false
-        insertCoinTransaction(transaction)
+        insertCoinTransaction(
+            CoinTransaction(amount = if (isDone) reward else -reward, title = title, sourceTaskId = active.taskId)
+        )
         return true
     }
 

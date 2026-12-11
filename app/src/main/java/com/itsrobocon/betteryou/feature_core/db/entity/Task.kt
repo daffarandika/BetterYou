@@ -12,5 +12,8 @@ data class Task(
 
     val name: String = "",
     val description: String = "",
-    val coinReward: Int = 0
+    val coinReward: Int = 0,
+
+    /** Removed by the user; the row stays because past ActiveTasks still reference it. */
+    val archived: Boolean = false
 )

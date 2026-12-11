@@ -26,6 +26,7 @@ fun TaskCompletionButton(
     isDone: Boolean,
     onToggleComplete: () -> Unit,
     modifier: Modifier = Modifier,
+    enabled: Boolean = true,
     completedTint: Color = HoneyGoldCTA
 ) {
     val haptic = LocalHapticFeedback.current
@@ -50,6 +51,7 @@ fun TaskCompletionButton(
             haptic.performHapticFeedback(HapticFeedbackType.LongPress)
             onToggleComplete()
         },
+        enabled = enabled,
         modifier = modifier
     ) {
         Icon(

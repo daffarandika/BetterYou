@@ -12,6 +12,12 @@ class NewTaskValidationTest {
     }
 
     @Test
+    fun blankDescription_isError() {
+        listOf("", "   ").forEach { assertNotNull("description '$it'", newTaskDescriptionError(it)) }
+        assertNull(newTaskDescriptionError("Pray 5 times"))
+    }
+
+    @Test
     fun coinThatIsNotAPositiveInt_isError() {
         listOf("", "0", "-3", "abc", "99999999999").forEach {
             assertNotNull("coin '$it'", newTaskCoinRewardError(it))

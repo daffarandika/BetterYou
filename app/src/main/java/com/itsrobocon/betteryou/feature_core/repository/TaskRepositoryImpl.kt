@@ -1,10 +1,8 @@
 package com.itsrobocon.betteryou.feature_core.repository
 
-import com.itsrobocon.betteryou.feature_core.datastore.DataStoreManager
 import com.itsrobocon.betteryou.feature_core.db.dao.ActiveTaskDao
 import com.itsrobocon.betteryou.feature_core.db.dao.TaskDao
 import com.itsrobocon.betteryou.feature_core.db.entity.ActiveTask
-import com.itsrobocon.betteryou.feature_core.db.entity.CoinTransaction
 import com.itsrobocon.betteryou.feature_core.db.entity.Task
 import com.itsrobocon.betteryou.feature_core.db.entity.TaskToActiveTask
 import com.itsrobocon.betteryou.feature_home.ui.HomeTaskUi
@@ -14,7 +12,6 @@ import kotlinx.coroutines.flow.map
 class TaskRepositoryImpl(
     private val taskDao: TaskDao,
     private val activeTaskDao: ActiveTaskDao,
-    private val dataStoreManager: DataStoreManager,
 ) : TaskRepository {
 
     override fun getAllTasks(): Flow<List<Task>> = taskDao.getAllTasks()
@@ -28,7 +25,7 @@ class TaskRepositoryImpl(
 
     override suspend fun updateTask(task: Task) = taskDao.updateTask(task)
 
-    override suspend fun deleteTask(task: Task) = taskDao.deleteTask(task)
+    override suspend fun deleteTask(task: Task) = taskDao.archiveTask(task.id)
 
     override fun getAllActiveTasks(): Flow<List<ActiveTask>> = activeTaskDao.getAllActiveTasks()
 
@@ -38,33 +35,11 @@ class TaskRepositoryImpl(
     override suspend fun updateActiveTask(activeTask: ActiveTask) =
         activeTaskDao.updateActiveTask(activeTask)
 
-    // shortcut: the balance lives in DataStore, so it is updated after (not inside) the Room transaction;
-    // a crash in between leaves balance != SUM(coin_transactions). Upgrade: derive balance from SUM(amount) per PRD 7.2.
-    override suspend fun completeActiveTask(activeTask: ActiveTask, taskName: String, coinReward: Int) {
-        val changed = activeTaskDao.setDoneAndRecord(
-            id = activeTask.id,
-            isDone = true,
-            transaction = CoinTransaction(
-                amount = coinReward,
-                title = "Completed: $taskName",
-                sourceTaskId = activeTask.taskId,
-            ),
-        )
-        if (changed) dataStoreManager.addCoins(coinReward)
-    }
+    override suspend fun completeActiveTask(activeTask: ActiveTask, taskName: String): Boolean =
+        activeTaskDao.setDoneAndRecord(activeTask.id, isDone = true, title = "Completed: $taskName")
 
-    override suspend fun uncompleteActiveTask(activeTask: ActiveTask, taskName: String, coinReward: Int) {
-        val changed = activeTaskDao.setDoneAndRecord(
-            id = activeTask.id,
-            isDone = false,
-            transaction = CoinTransaction(
-                amount = -coinReward,
-                title = "Unchecked: $taskName",
-                sourceTaskId = activeTask.taskId,
-            ),
-        )
-        if (changed) dataStoreManager.subtractCoins(coinReward)
-    }
+    override suspend fun uncompleteActiveTask(activeTask: ActiveTask, taskName: String): Boolean =
+        activeTaskDao.setDoneAndRecord(activeTask.id, isDone = false, title = "Unchecked: $taskName")
 
     override suspend fun deleteActiveTask(activeTask: ActiveTask) =
         activeTaskDao.deleteActiveTask(activeTask)
