@@ -1,7 +1,6 @@
 package com.itsrobocon.betteryou.feature_core.db.dao
 
 import androidx.room.Dao
-import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
@@ -14,7 +13,7 @@ import kotlinx.coroutines.flow.Flow
 @Dao
 interface TaskDao {
 
-    @Query("SELECT * FROM tasks")
+    @Query("SELECT * FROM tasks WHERE archived = 0")
     fun getAllTasks(): Flow<List<Task>>
 
     @Query("SELECT * FROM tasks WHERE task_id = :id")
@@ -34,6 +33,6 @@ interface TaskDao {
     @Update
     suspend fun updateTask(task: Task)
 
-    @Delete
-    suspend fun deleteTask(task: Task)
+    @Query("UPDATE tasks SET archived = 1 WHERE task_id = :id")
+    suspend fun archiveTask(id: Long)
 }

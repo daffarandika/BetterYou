@@ -2,15 +2,17 @@ package com.itsrobocon.betteryou.feature_home.ui.components
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.SheetState
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -26,7 +28,6 @@ import com.itsrobocon.betteryou.feature_core.components.PrimaryButton
 fun TaskBottomSheet(
     onDismissRequest: () -> Unit,
     modifier: Modifier = Modifier,
-    sheetState: SheetState = rememberModalBottomSheetState(),
     name: String = "",
     description: String = "",
     coinReward: String = "",
@@ -40,18 +41,20 @@ fun TaskBottomSheet(
 ) {
     ModalBottomSheet(
         onDismissRequest = onDismissRequest,
-        sheetState = sheetState,
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         modifier = modifier,
     ) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier
                 .fillMaxWidth()
-                .fillMaxHeight()
+                .verticalScroll(rememberScrollState())
+                .navigationBarsPadding()
+                .imePadding()
                 .padding(12.dp)
         ) {
             Text(
-                text = "Insert new task",
+                text = "New habit",
                 style = MaterialTheme.typography.titleMedium
             )
             Spacer(Modifier.size(8.dp))
@@ -70,8 +73,6 @@ fun TaskBottomSheet(
                 onValueChange = onDescriptionChange,
                 modifier = Modifier.fillMaxWidth(),
                 label = "Description",
-                singleLine = false,
-                maxLines = 3,
                 errorMessage = descriptionError
             )
             Spacer(Modifier.size(8.dp))
@@ -80,7 +81,7 @@ fun TaskBottomSheet(
                 value = coinReward,
                 onValueChange = onCoinRewardChange,
                 modifier = Modifier.fillMaxWidth(),
-                label = "Coin Amount",
+                label = "Coin reward",
                 keyboardOptions = KeyboardOptions(
                     keyboardType = KeyboardType.Number
                 ),

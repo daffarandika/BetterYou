@@ -9,5 +9,5 @@ data class TaskToActiveTask(
         parentColumn = "task_id",
         entityColumn = "task_source_id",
     )
-    val activeTask: ActiveTask?
+    val activeTasks: List<ActiveTask>
 )
